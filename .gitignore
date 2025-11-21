@@ -1,0 +1,11 @@
+# Ignore ML model weights
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.bin
+*.safetensors
+
+# Specific file
+wav2lip.pth
+live/wav2lip/wav2lip.pth

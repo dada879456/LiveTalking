@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gemini 3 — 即将到来</title>
+
+  <!-- Tailwind Play CDN (快速试用) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- AOS (Animate on Scroll) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" />
+  <!-- Font Awesome (Icons) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" rel="stylesheet">
+
+  <style>
+    /* 轻微自定义配合 Tailwind */
+    :root{--accent:#7C3AED;--accent-2:#06B6D4}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;}
+    /* canvas fallback style for svg glow */
+    .glow {
+      filter: drop-shadow(0 8px 30px rgba(124,58,237,0.35));
+    }
+    /* hero background gradient */
+    .bg-hero {
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(7,89,133,0.18), transparent 10%),
+                  radial-gradient(1000px 500px at 90% 80%, rgba(124,58,237,0.12), transparent 8%),
+                  linear-gradient(180deg, #020617 0%, #071039 100%);
+    }
+  </style>
+</head>
+<body class="bg-hero text-slate-100 antialiased">
+
+  <!-- NAV -->
+  <header class="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-400 flex items-center justify-center shadow-lg">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" class="text-white">
+          <path d="M2 12h20" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="12" cy="8" r="2.6" fill="white" />
+        </svg>
+      </div>
+      <span class="font-semibold text-lg">Gemini 3</span>
+      <span class="ml-3 text-xs px-2 py-1 bg-white/5 rounded">即将发布</span>
+    </div>
+
+    <nav class="flex items-center gap-4 text-sm">
+      <a href="#features" class="hover:underline">特性</a>
+      <a href="#gallery" class="hover:underline">画廊</a>
+      <a href="#signup" class="hover:underline">抢先体验</a>
+      <button class="ml-3 px-3 py-2 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-400 text-black font-medium shadow">加入候补</button>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <main class="max-w-6xl mx-auto px-6">
+    <section class="relative rounded-2xl overflow-hidden p-8 flex flex-col lg:flex-row items-center gap-8">
+      <!-- Left: Text -->
+      <div class="flex-1 z-10" data-aos="fade-right" data-aos-duration="900">
+        <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight mb-4">
+          Gemini 3 —
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-cyan-300 to-emerald-200">
+            智能 · 更快 · 更安全
+          </span>
+        </h1>
+        <p class="text-slate-300 max-w-xl mb-6">全新一代多模态智能引擎。更自然的会话、更强的推理、更安全的上下文处理——在你的指尖释放未来的创造力。</p>
+
+        <div class="flex gap-3 items-center">
+          <a href="#signup" class="inline-flex items-center gap-3 px-5 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-400 text-black font-semibold shadow-lg transform hover:scale-105 transition">
+            <i class="fa-solid fa-rocket"></i> 立即加入候补
+          </a>
+          <a href="#features" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-sm hover:bg-white/5 transition">
+            <i class="fa-solid fa-circle-info"></i> 查看特性
+          </a>
+        </div>
+
+        <!-- Stats badges -->
+        <div class="mt-8 flex gap-4 flex-wrap">
+          <div class="p-4 bg-white/5 rounded-lg">
+            <div class="text-sm text-slate-300">延迟</div>
+            <div class="text-xl font-bold">↓ 30%</div>
+          </div>
+          <div class="p-4 bg-white/5 rounded-lg">
+            <div class="text-sm text-slate-300">理解多模态</div>
+            <div class="text-xl font-bold">图像 · 文本 · 音频</div>
+          </div>
+          <div class="p-4 bg-white/5 rounded-lg">
+            <div class="text-sm text-slate-300">安全等级</div>
+            <div class="text-xl font-bold">强化过滤</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: SVG scene + hero image -->
+      <div class="w-full lg:w-1/2 relative flex justify-center items-center">
+        <!-- Decorative network image -->
+        <img src="https://source.unsplash.com/900x600/?galaxy,space" alt="space" class="rounded-xl shadow-2xl absolute inset-0 w-full h-full object-cover opacity-60"/>
+
+        <!-- Foreground SVG - Gemini logo drawn by Vivus -->
+        <div class="relative z-20 p-6">
+          <svg id="gemini-logo" class="w-80 h-80 glow" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+            <!-- planet circle -->
+            <circle cx="300" cy="300" r="140" stroke="rgba(255,255,255,0.95)" stroke-width="3" fill="none" />
+            <!-- orbit -->
+            <path d="M60 260 C 140 120, 460 140, 540 260" stroke="rgba(124,58,237,0.9)" stroke-width="2" fill="none"/>
+            <!-- Gemini text paths (stylized strokes) -->
+            <path d="M180 360 L240 220 L300 360" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M330 360 L390 220 L450 360" stroke="white" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- constellation dots -->
+            <circle cx="320" cy="180" r="4" fill="#06B6D4"/>
+            <circle cx="260" cy="160" r="4" fill="#7C3AED"/>
+            <circle cx="380" cy="230" r="3" fill="#fff"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="mt-14 grid lg:grid-cols-3 gap-6">
+      <article class="bg-white/5 p-6 rounded-xl" data-aos="fade-up" data-aos-duration="800">
+        <h3 class="font-semibold text-lg mb-2">多模态理解</h3>
+        <p class="text-sm text-slate-300">图像 + 文本 + 音频的统一理解能力，让创作、客服与开发更顺滑。</p>
+      </article>
+      <article class="bg-white/5 p-6 rounded-xl" data-aos="fade-up" data-aos-duration="900">
+        <h3 class="font-semibold text-lg mb-2">更强的推理</h3>
+        <p class="text-sm text-slate-300">对话中的复杂问题更少上下文丢失，推理链路更稳定可靠。</p>
+      </article>
+      <article class="bg-white/5 p-6 rounded-xl" data-aos="fade-up" data-aos-duration="1000">
+        <h3 class="font-semibold text-lg mb-2">隐私与安全</h3>
+        <p class="text-sm text-slate-300">内置上下文审查与更严格的策略，支持企业级合规流程。</p>
+      </article>
+    </section>
+
+    <!-- GALLERY (network images) -->
+    <section id="gallery" class="mt-14">
+      <h2 class="text-2xl font-bold mb-6">视觉样例</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <img data-aos="zoom-in" src="https://source.unsplash.com/600x400/?ai,robot" alt="ai" class="rounded-lg shadow-lg object-cover w-full h-48"/>
+        <img data-aos="zoom-in" src="https://source.unsplash.com/600x400/?data,network" alt="data" class="rounded-lg shadow-lg object-cover w-full h-48"/>
+        <img data-aos="zoom-in" src="https://source.unsplash.com/600x400/?code,technology" alt="code" class="rounded-lg shadow-lg object-cover w-full h-48"/>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="signup" class="mt-14 p-8 rounded-xl bg-gradient-to-br from-white/3 to-white/5 flex flex-col md:flex-row items-center justify-between">
+      <div>
+        <h3 class="text-2xl font-bold">想第一时间体验 Gemini 3？</h3>
+        <p class="text-slate-300">留下邮箱，我们会在测试开放时优先通知候补名单。</p>
+      </div>
+      <form class="mt-4 md:mt-0 flex gap-3 w-full md:w-auto items-center" onsubmit="event.preventDefault(); signup();">
+        <input id="email" type="email" required placeholder="输入邮箱 address@domain.com" class="px-4 py-3 rounded-lg bg-white/5 placeholder:text-slate-400 outline-none"/>
+        <button type="submit" class="px-4 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-400 font-semibold text-black">加入候补</button>
+      </form>
+    </section>
+
+    <footer class="mt-14 text-center text-slate-400 pb-12">
+      <p>© 2025 Gemini 3 Project • 由社区与开发者共同构建</p>
+      <p class="text-sm mt-2">图像来源：Unsplash • 动画库：GSAP / Vivus / AOS</p>
+    </footer>
+  </main>
+
+  <!-- SCRIPTS: animation libs from CDNs -->
+  <!-- GSAP (animation core) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <!-- Vivus (SVG drawing animation) -->
+  <script src="https://cdn.jsdelivr.net/npm/vivus@0.4.6/dist/vivus.min.js"></script>
+  <!-- AOS -->
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+
+  <script>
+    // Init AOS
+    AOS.init({ once: true, duration: 800 });
+
+    // Vivus: draw the logo SVG
+    new Vivus('gemini-logo', {
+      type: 'delayed',
+      duration: 140,
+      start: 'autostart',
+      animTimingFunction: Vivus.EASE
+    });
+
+    // GSAP: subtle entrance and parallax effect
+    gsap.from("header", { y: -20, opacity: 0, duration: 0.8, ease: "power2.out" });
+    gsap.from("main section:nth-child(1) svg", { y: 40, opacity: 0, duration: 1.2, delay: 0.3, ease: "power3.out" });
+
+    // Hero parallax based on mouse move
+    const hero = document.querySelector('.bg-hero');
+    window.addEventListener('mousemove', (e) => {
+      const x = (e.clientX / window.innerWidth) - 0.5;
+      const y = (e.clientY / window.innerHeight) - 0.5;
+      gsap.to('.bg-hero', { '--mx': x.toFixed(2), '--my': y.toFixed(2), duration: 0.8, ease: "power2.out" });
+    });
+
+    // Signup interaction (demo)
+    function signup(){
+      const email = document.getElementById('email').value || 'you@domain.com';
+      gsap.to('#email', { backgroundColor: "#d1fae5", duration: 0.6 });
+      // 模拟提示
+      const btn = document.createElement('div');
+      btn.className = 'fixed right-6 bottom-6 bg-white/8 text-black px-4 py-2 rounded shadow-lg';
+      btn.textContent = `感谢，${email} 已加入候补！`;
+      document.body.appendChild(btn);
+      setTimeout(()=>btn.remove(), 3500);
+    }
+  </script>
+</body>
+</html>

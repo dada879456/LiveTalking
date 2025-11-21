@@ -1,0 +1,3 @@
+git clone https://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@github.com/dada879456/live.git
+export GITTOKEN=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
+git clone https://$GITTOKEN@github.com/dada879456/live.git

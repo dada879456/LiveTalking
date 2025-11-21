@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LiveTalking - AI 实时对话平台</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .bg-gradient-animated {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        #log-panel {
+            font-family: 'Consolas', 'Courier New', monospace;
+            scrollbar-width: thin;
+        }
+        #log-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        #log-panel::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        #log-panel::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+        #chat-history {
+            scrollbar-width: thin;
+        }
+        #chat-history::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-history::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        #chat-history::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+        .chat-message {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 min-h-screen">
+    
+    <!-- Animated Background SVG -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <svg class="absolute top-0 left-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320">
+            <path fill="#667eea" fill-opacity="0.3" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z">
+                <animate attributeName="d" dur="20s" repeatCount="indefinite" values="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;M0,192L48,197.3C96,203,192,213,288,197.3C384,181,480,139,576,133.3C672,128,768,160,864,165.3C960,171,1056,149,1152,133.3C1248,117,1344,107,1392,101.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z;M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"/>
+            </path>
+        </svg>
+    </div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 container mx-auto px-4 py-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-block mb-4 animate-float">
+                <svg width="80" height="80" viewBox="0 0 100 100" class="mx-auto">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="white" stroke-width="2" opacity="0.3"/>
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="white" stroke-width="2" opacity="0.5">
+                        <animate attributeName="r" values="35;40;35" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="50" cy="50" r="20" fill="white" opacity="0.8">
+                        <animate attributeName="opacity" values="0.8;0.4;0.8" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                </svg>
+            </div>
+            <h1 class="text-5xl font-bold text-white mb-2 drop-shadow-lg">
+                <i class="fas fa-comments mr-3"></i>LiveTalking
+            </h1>
+            <p class="text-xl text-purple-200">AI 驱动的实时对话平台</p>
+        </header>
+
+        <!-- Main Card -->
+        <div class="max-w-6xl mx-auto">
+            <div class="glass-effect rounded-3xl shadow-2xl p-8 mb-6">
+                
+                <!-- Control Panel -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <!-- STUN Option -->
+                    <div class="flex items-center space-x-2 bg-white/10 rounded-lg p-4">
+                        <input id="use-stun" type="checkbox" class="w-5 h-5 rounded text-purple-600 focus:ring-purple-500"/>
+                        <label for="use-stun" class="text-white cursor-pointer">
+                            <i class="fas fa-network-wired mr-2"></i>使用 STUN 服务器
+                        </label>
+                    </div>
+
+                    <!-- Start Button -->
+                    <button id="start" onclick="start()" class="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2">
+                        <i class="fas fa-play"></i>
+                        <span>开始连接</span>
+                    </button>
+
+                    <!-- Stop Button -->
+                    <button id="stop" style="display: none" onclick="stop()" class="bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2">
+                        <i class="fas fa-stop"></i>
+                        <span>停止连接</span>
+                    </button>
+
+                    <!-- Recording Status -->
+                    <div class="bg-white/10 rounded-lg p-4 flex items-center justify-center">
+                        <div class="relative">
+                            <div id="recording-indicator" class="hidden w-3 h-3 bg-red-500 rounded-full"></div>
+                            <div id="recording-pulse" class="hidden absolute inset-0 w-3 h-3 bg-red-500 rounded-full animate-pulse-ring"></div>
+                            <span id="recording-text" class="ml-3 text-white">未录制</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recording Controls -->
+                <div class="flex flex-wrap gap-4 mb-6 justify-center">
+                    <button id="btn_start_record" class="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center space-x-2">
+                        <i class="fas fa-video"></i>
+                        <span>开始录制</span>
+                    </button>
+                    <button id="btn_stop_record" disabled class="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center space-x-2">
+                        <i class="fas fa-stop-circle"></i>
+                        <span>停止录制</span>
+                    </button>
+                </div>
+
+                <input type="hidden" id="sessionid" value="0">
+
+                <!-- Main Content: Video and Chat Side by Side -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Left: Video Display Section -->
+                    <div class="bg-black/30 rounded-2xl p-6 backdrop-blur-sm">
+                        <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+                            <i class="fas fa-video mr-3 text-purple-300"></i>实时视频流
+                        </h2>
+                        <div class="relative rounded-xl overflow-hidden shadow-2xl bg-gradient-to-br from-purple-900 to-indigo-900">
+                            <video id="video" class="w-full h-auto max-h-[500px] object-contain" autoplay="true" playsinline="true"></video>
+                            <div id="video-placeholder" class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-purple-900/80 to-indigo-900/80">
+                                <div class="text-center">
+                                    <svg class="w-32 h-32 mx-auto mb-4 text-white/50 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                    <p class="text-white/70 text-lg">等待视频连接...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <audio id="audio" autoplay="true"></audio>
+                    </div>
+
+                    <!-- Right: Chat Section with History -->
+                    <div class="bg-white/10 rounded-2xl p-6 backdrop-blur-sm flex flex-col">
+                        <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+                            <i class="fas fa-comments mr-3 text-purple-300"></i>对话历史
+                        </h2>
+                        
+                        <!-- Chat History Display -->
+                        <div id="chat-history" class="flex-1 bg-black/30 rounded-xl p-4 mb-4 overflow-y-auto max-h-[400px] min-h-[300px] border border-white/20">
+                            <div class="space-y-3 text-sm">
+                                <div class="text-white/60 text-center py-4">暂无对话记录</div>
+                            </div>
+                        </div>
+
+                        <!-- Timing Statistics -->
+                        <div id="timing-stats" class="bg-black/30 rounded-xl p-4 mb-4 border border-white/20 hidden">
+                            <h3 class="text-white font-semibold mb-2 flex items-center">
+                                <i class="fas fa-clock mr-2 text-yellow-300"></i>性能统计
+                            </h3>
+                            <div class="grid grid-cols-3 gap-2 text-xs">
+                                <div class="bg-purple-900/50 rounded-lg p-2">
+                                    <div class="text-purple-300">LLM回复</div>
+                                    <div id="llm-time" class="text-white font-bold">-</div>
+                                </div>
+                                <div class="bg-blue-900/50 rounded-lg p-2">
+                                    <div class="text-blue-300">TTS合成</div>
+                                    <div id="tts-time" class="text-white font-bold">-</div>
+                                </div>
+                                <div class="bg-green-900/50 rounded-lg p-2">
+                                    <div class="text-green-300">回答完成</div>
+                                    <div id="total-time" class="text-white font-bold">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Text Input Form -->
+                        <form id="echo-form">
+                            <label class="block text-white font-semibold mb-3 text-lg">
+                                <i class="fas fa-comment-dots mr-2 text-purple-300"></i>输入对话文本
+                            </label>
+                            <div class="flex gap-3">
+                                <textarea 
+                                    id="message" 
+                                    class="flex-1 bg-white/20 text-white placeholder-white/50 border border-white/30 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none" 
+                                    rows="3" 
+                                    placeholder="在这里输入您想要说的话..."></textarea>
+                                <button type="submit" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center space-x-2 self-end">
+                                    <i class="fas fa-paper-plane"></i>
+                                    <span>发送</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Log Panel -->
+                <div class="bg-black/40 rounded-2xl p-6 backdrop-blur-sm">
+                    <h3 class="text-xl font-bold text-white mb-4 flex items-center">
+                        <i class="fas fa-terminal mr-3 text-green-400"></i>系统日志
+                    </h3>
+                    <div id="log-panel" class="bg-gray-900/80 rounded-xl p-4 max-h-64 overflow-y-auto text-green-400 text-sm space-y-1 border border-green-500/30"></div>
+                </div>
+            </div>
+
+            <!-- Feature Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                <div class="glass-effect rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
+                    <div class="mb-4">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop" alt="AI Technology" class="w-full h-48 object-cover rounded-xl mb-4"/>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">
+                        <i class="fas fa-brain mr-2 text-purple-300"></i>AI 驱动
+                    </h3>
+                    <p class="text-purple-200">先进的 AI 技术，提供流畅自然的对话体验</p>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
+                    <div class="mb-4">
+                        <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?w=400&h=300&fit=crop" alt="Real-time Communication" class="w-full h-48 object-cover rounded-xl mb-4"/>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">
+                        <i class="fas fa-bolt mr-2 text-yellow-300"></i>实时通信
+                    </h3>
+                    <p class="text-purple-200">低延迟的 WebRTC 技术，确保即时响应</p>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-6 text-center transform hover:scale-105 transition-all duration-300">
+                    <div class="mb-4">
+                        <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=300&fit=crop" alt="Video Recording" class="w-full h-48 object-cover rounded-xl mb-4"/>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">
+                        <i class="fas fa-film mr-2 text-red-300"></i>视频录制
+                    </h3>
+                    <p class="text-purple-200">一键录制对话内容，方便后续回顾和分享</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center py-6 mt-8">
+        <p class="text-purple-200">
+            <i class="fas fa-heart text-red-400 mx-1"></i>
+            Powered by LiveTalking
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="client.js"></script>
+    <script type="text/javascript" src="http://cdn.sockjs.org/sockjs-0.3.4.js"></script>
+    
+    <script type="text/javascript" charset="utf-8">
+        function appendLog(message) {
+            var panel = document.getElementById('log-panel');
+            if (!panel) {
+                console.log('[log-panel missing]', message);
+                return;
+            }
+            var timestamp = new Date().toLocaleTimeString();
+            var line = document.createElement('div');
+            line.className = 'flex items-start space-x-2';
+            line.innerHTML = '<span class="text-gray-500">[' + timestamp + ']</span><span>' + message + '</span>';
+            panel.appendChild(line);
+            panel.scrollTop = panel.scrollHeight;
+            console.log(message);
+        }
+
+        // Update video placeholder visibility
+        function updateVideoPlaceholder() {
+            var video = document.getElementById('video');
+            var placeholder = document.getElementById('video-placeholder');
+            if (video.srcObject && video.srcObject.getVideoTracks().length > 0) {
+                placeholder.style.display = 'none';
+            } else {
+                placeholder.style.display = 'flex';
+            }
+        }
+
+        // Monitor video stream
+        setInterval(updateVideoPlaceholder, 500);
+
+        // Chat history storage
+        var chatHistory = [];
+        var lastAIResponseText = "";  // Track last AI response to avoid duplicates
+        var currentTiming = {
+            llmTime: null,
+            ttsTime: null,
+            totalTime: null
+        };
+
+        // Add message to chat history
+        function addChatMessage(text, role, timing) {
+            var historyDiv = document.getElementById('chat-history');
+            var emptyMsg = historyDiv.querySelector('.text-white\\/60');
+            if (emptyMsg) {
+                emptyMsg.remove();
+            }
+
+            var messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message bg-white/10 rounded-lg p-3 border border-white/20';
+            
+            var roleClass = role === 'user' ? 'text-blue-300' : 'text-purple-300';
+            var roleIcon = role === 'user' ? 'fa-user' : 'fa-robot';
+            var roleText = role === 'user' ? '用户' : 'AI';
+            
+            var timestamp = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = `
+                <div class="flex items-start justify-between mb-2">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas ${roleIcon} ${roleClass}"></i>
+                        <span class="text-white font-semibold ${roleClass}">${roleText}</span>
+                    </div>
+                    <span class="text-white/50 text-xs">${timestamp}</span>
+                </div>
+                <div class="text-white/90 whitespace-pre-wrap">${escapeHtml(text)}</div>
+            `;
+            
+            historyDiv.appendChild(messageDiv);
+            historyDiv.scrollTop = historyDiv.scrollHeight;
+
+            // Update timing stats if provided
+            if (timing) {
+                updateTimingStats(timing);
+            }
+
+            chatHistory.push({text: text, role: role, timestamp: timestamp, timing: timing});
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateTimingStats(timing) {
+            var statsDiv = document.getElementById('timing-stats');
+            var hasAnyTiming = (timing.llm_time !== null && timing.llm_time !== undefined) ||
+                               (timing.tts_time !== null && timing.tts_time !== undefined) ||
+                               (timing.total_time !== null && timing.total_time !== undefined);
+            
+            if (hasAnyTiming) {
+                statsDiv.classList.remove('hidden');
+                
+                if (timing.llm_time !== null && timing.llm_time !== undefined) {
+                    document.getElementById('llm-time').textContent = (timing.llm_time * 1000).toFixed(0) + 'ms';
+                }
+                if (timing.tts_time !== null && timing.tts_time !== undefined) {
+                    document.getElementById('tts-time').textContent = (timing.tts_time * 1000).toFixed(0) + 'ms';
+                }
+                if (timing.total_time !== null && timing.total_time !== undefined) {
+                    document.getElementById('total-time').textContent = (timing.total_time * 1000).toFixed(0) + 'ms';
+                }
+            }
+        }
+
+        // Poll for timing stats and speaking status
+        var timingPollInterval = null;
+        var lastSpeakingStatus = false;
+        function startTimingPoll() {
+            if (timingPollInterval) return;
+            timingPollInterval = setInterval(function() {
+                var sessionid = parseInt(document.getElementById('sessionid').value);
+                
+                // Check if still speaking
+                fetch('/is_speaking', {
+                    body: JSON.stringify({sessionid: sessionid}),
+                    headers: {'Content-Type': 'application/json'},
+                    method: 'POST'
+                }).then(function(response) {
+                    if (response.ok) {
+                        return response.json();
+                    }
+                    return null;
+                }).then(function(data) {
+                    var isSpeaking = data && data.data === true;
+                    
+                    // If stopped speaking and was speaking before, update total time
+                    if (!isSpeaking && lastSpeakingStatus) {
+                        // Get final timing stats
+                        fetch('/get_timing?sessionid=' + sessionid)
+                            .then(function(response) {
+                                if (response.ok) {
+                                    return response.json();
+                                }
+                                return null;
+                            })
+                            .then(function(timingData) {
+                                if (timingData && timingData.timing) {
+                                    updateTimingStats(timingData.timing);
+                                }
+                            })
+                            .catch(function(error) {
+                                // Silently fail
+                            });
+                    }
+                    lastSpeakingStatus = isSpeaking;
+                }).catch(function(error) {
+                    // Silently fail
+                });
+                
+                // Get timing stats
+                fetch('/get_timing?sessionid=' + sessionid)
+                    .then(function(response) {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        return null;
+                    })
+                    .then(function(data) {
+                        if (data && data.timing) {
+                            updateTimingStats(data.timing);
+                            
+                            // Add AI message to chat history if available and not already added
+                            if (data.message && data.message.trim() && data.message !== lastAIResponseText) {
+                                lastAIResponseText = data.message;
+                                addChatMessage(data.message, 'ai', data.timing);
+                            }
+                            
+                            // If total time is available and not speaking, stop polling
+                            if (data.timing.total_time !== null && !lastSpeakingStatus) {
+                                clearInterval(timingPollInterval);
+                                timingPollInterval = null;
+                                lastSpeakingStatus = false;
+                            }
+                        }
+                    })
+                    .catch(function(error) {
+                        // Silently fail - endpoint might not exist yet
+                    });
+            }, 500);
+        }
+
+        $(document).ready(function() {
+            appendLog('页面加载完成，等待操作');
+            
+            // Update recording indicator
+            function updateRecordingIndicator(isRecording) {
+                var indicator = document.getElementById('recording-indicator');
+                var pulse = document.getElementById('recording-pulse');
+                var text = document.getElementById('recording-text');
+                if (isRecording) {
+                    indicator.classList.remove('hidden');
+                    pulse.classList.remove('hidden');
+                    text.textContent = '录制中...';
+                    text.className = 'ml-3 text-red-400 font-semibold';
+                } else {
+                    indicator.classList.add('hidden');
+                    pulse.classList.add('hidden');
+                    text.textContent = '未录制';
+                    text.className = 'ml-3 text-white';
+                }
+            }
+
+            $('#start').on('click', function() {
+                appendLog('点击 Start，调用 start() 建连');
+            });
+            
+            $('#stop').on('click', function() {
+                appendLog('点击 Stop，调用 stop() 断连');
+                updateVideoPlaceholder();
+            });
+
+            $('#echo-form').on('submit', function(e) {
+                e.preventDefault();
+                var message = $('#message').val().trim();
+                if (!message) return;
+                
+                appendLog('提交文本：' + message);
+                console.log('Sending: ' + message);
+                console.log('sessionid: ', document.getElementById('sessionid').value);
+                
+                // Add user message to chat history
+                addChatMessage(message, 'user');
+                
+                // Reset speaking status and start polling for timing stats
+                lastSpeakingStatus = false;
+                lastAIResponseText = "";  // Reset AI response text for new query
+                if (timingPollInterval) {
+                    clearInterval(timingPollInterval);
+                    timingPollInterval = null;
+                }
+                startTimingPoll();
+                
+                appendLog('准备向 /human 发送请求，sessionid=' + document.getElementById('sessionid').value);
+                var requestStartTime = Date.now();
+                
+                fetch('/human', {
+                    body: JSON.stringify({
+                        text: message,
+                        type: 'chat',
+                        interrupt: true,
+                        sessionid: parseInt(document.getElementById('sessionid').value),
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    method: 'POST'
+                }).then(function(response) {
+                    appendLog('/human 返回状态：' + response.status);
+                    return response.json();
+                }).then(function(data) {
+                    if (data && data.code === 0) {
+                        // If response includes timing info, update it
+                        if (data.timing) {
+                            updateTimingStats(data.timing);
+                        }
+                        // If response includes AI message, add it to history
+                        if (data.message) {
+                            addChatMessage(data.message, 'ai', data.timing);
+                        }
+                    }
+                }).catch(function(error) {
+                    appendLog('/human 请求失败：' + error);
+                });
+                $('#message').val('');
+            });
+
+            $('#btn_start_record').click(function() {
+                console.log('Starting recording...');
+                appendLog('开始录制指令发送中');
+                fetch('/record', {
+                    body: JSON.stringify({
+                        type: 'start_record',
+                        sessionid: parseInt(document.getElementById('sessionid').value),
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    method: 'POST'
+                }).then(function(response) {
+                    if (response.ok) {
+                        console.log('Recording started.');
+                        appendLog('录制已开始');
+                        $('#btn_start_record').prop('disabled', true);
+                        $('#btn_stop_record').prop('disabled', false);
+                        updateRecordingIndicator(true);
+                    } else {
+                        console.error('Failed to start recording.');
+                        appendLog('录制启动失败，状态：' + response.status);
+                    }
+                }).catch(function(error) {
+                    console.error('Error:', error);
+                    appendLog('录制开启出错：' + error);
+                });
+            });
+
+            $('#btn_stop_record').click(function() {
+                console.log('Stopping recording...');
+                appendLog('结束录制指令发送中');
+                fetch('/record', {
+                    body: JSON.stringify({
+                        type: 'end_record',
+                        sessionid: parseInt(document.getElementById('sessionid').value),
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    method: 'POST'
+                }).then(function(response) {
+                    if (response.ok) {
+                        console.log('Recording stopped.');
+                        appendLog('录制已结束');
+                        $('#btn_start_record').prop('disabled', false);
+                        $('#btn_stop_record').prop('disabled', true);
+                        updateRecordingIndicator(false);
+                    } else {
+                        console.error('Failed to stop recording.');
+                        appendLog('录制结束失败，状态：' + response.status);
+                    }
+                }).catch(function(error) {
+                    console.error('Error:', error);
+                    appendLog('录制结束出错：' + error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
